@@ -1,0 +1,48 @@
+spring:
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      group-id: test-consumer-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+outbox:
+  scheduler:
+    enabled: true
+    pending:
+      fixed-delay: 5000
+      initial-delay: 1000
+    retry:
+      fixed-delay: 30000
+      initial-delay: 5000
+    stuck:
+      fixed-delay: 600000
+      initial-delay: 60000
+      threshold-minutes: 30
+  cleanup:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    "[com.springboot.outbox]": DEBUG
+    "[org.springframework.kafka]": WARN
+    "[org.hibernate.SQL]": WARN
